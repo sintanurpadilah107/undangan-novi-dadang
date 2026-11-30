@@ -367,6 +367,7 @@
             <button type="submit" class="btn-primary">Kirim Ucapan</button>
           </form>
           <p id="rsvp-feedback" class="feedback-text" aria-live="polite"></p>
+          <div id="wishes-list" class="wishes-list" aria-live="polite"></div>
         </section>
 
         <footer class="card footer-card">
@@ -622,15 +623,91 @@
         });
       }
 
+      var WISHES_STORAGE_KEY = "undangan_novi_dadang_wishes_v1";
       var rsvpForm = document.getElementById("rsvp-form");
       var feedbackEl = document.getElementById("rsvp-feedback");
+      var wishInputEl = document.getElementById("wish");
+      var wishesListEl = document.getElementById("wishes-list");
+
+      function escapeHtml(str) {
+        var div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function loadWishes() {
+        try {
+          var raw = localStorage.getItem(WISHES_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveWishes(items) {
+        try {
+          localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {}
+      }
+
+      function renderWishes() {
+        if (!wishesListEl) return;
+        var items = loadWishes();
+        if (items.length === 0) {
+          wishesListEl.innerHTML = "";
+          return;
+        }
+
+        wishesListEl.innerHTML = items
+          .map(function (item) {
+            return (
+              '<article class="wish-card">' +
+              '<div class="wish-header">' +
+              '<span class="wish-name">' + escapeHtml(item.name) + "</span>" +
+              '<span class="wish-status">' + escapeHtml(item.status) + "</span>" +
+              "</div>" +
+              (item.wish ? '<p class="wish-message">' + escapeHtml(item.wish) + "</p>" : "") +
+              '<p class="wish-time">' + escapeHtml(item.time) + "</p>" +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+
+      renderWishes();
+
       if (rsvpForm && feedbackEl) {
         rsvpForm.addEventListener("submit", function (event) {
           event.preventDefault();
           var nama = senderInputEl && senderInputEl.value.trim() ? senderInputEl.value.trim() : "Tamu";
           var attendanceEl = document.getElementById("attendance");
           var status = attendanceEl ? attendanceEl.value : "Hadir";
-          feedbackEl.textContent = "Terima kasih, " + nama + ". Konfirmasi (" + status + ") dan ucapan Anda telah tercatat di tampilan ini.";
+          var ucapan = wishInputEl ? wishInputEl.value.trim() : "";
+
+          var newEntry = {
+            name: nama,
+            status: status,
+            wish: ucapan,
+            time: new Date().toLocaleString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          };
+
+          var updated = [newEntry].concat(loadWishes());
+          saveWishes(updated);
+          renderWishes();
+
+          feedbackEl.textContent =
+            "Terima kasih, " +
+            nama +
+            ". Konfirmasi (" +
+            status +
+            ") dan ucapan Anda telah tampil di daftar.";
+
           rsvpForm.reset();
           if (senderInputEl && rawGuest) {
             senderInputEl.value = guestName;

@@ -22,7 +22,9 @@
   --cover-bot-rot: 0deg;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -762,6 +764,59 @@ textarea:focus {
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--mahogany-wine);
+}
+
+.wishes-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.wish-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(199, 156, 110, 0.75);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 12px rgba(37, 8, 7, 0.05);
+}
+
+.wish-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wish-name {
+  font-weight: 700;
+  color: var(--mahogany-dark);
+  font-size: 0.95rem;
+}
+
+.wish-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--cream-tint);
+  color: var(--mahogany-wine);
+  border: 1px solid rgba(199, 156, 110, 0.6);
+}
+
+.wish-message {
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.wish-time {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
 .arabic-greeting {
